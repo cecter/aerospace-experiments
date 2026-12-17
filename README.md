@@ -96,3 +96,7 @@ for p in (8, 12, 40, 400):
 ## Scope
 
 These are educational numerical models. The orbit solvers omit radiation reaction, drag and third bodies. Duct acoustics assumes small disturbances, no mean flow and plane waves. The [method notes](docs/methods.md) describe coordinate choices, stability limits, references and failure modes. The [tests](tests/test_models.py) check conservation, analytical limits, event timing and convergence.
+
+## License
+
+[MIT](LICENSE) © 2026 Cecil Teran.
