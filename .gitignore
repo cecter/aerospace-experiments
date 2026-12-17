@@ -7,3 +7,7 @@ __pycache__/
 .DS_Store
 build/
 dist/
+
+# Optional scientific ML tutorial environment
+.venv-ml/
+.ipynb_checkpoints/

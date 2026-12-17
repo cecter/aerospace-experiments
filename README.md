@@ -8,6 +8,8 @@ In the second experiment, the orbit *should* turn. Two independent calculations 
 
 ![Three simulations. A drifting Newtonian ellipse, a precessing Schwarzschild orbit and a pressure pulse that splits at a change of duct area.](docs/experiments.png)
 
+**[Can you measure a duct with an echo?](inverse-acoustics.ipynb)** Try the optional PyTorch and TensorFlow notebook. It includes recorded outputs, a test at a second microphone and a small neural network that fails outside its training range.
+
 ## Run the lab
 
 Python 3.11 or newer and NumPy are enough for the simulations. From the repository root on macOS or Linux, run
@@ -54,6 +56,47 @@ The figure traces eight radial cycles. The highlighted first cycle runs between 
 [Duct solver](aerospace/duct.py) · [Derivation and diagnostics](docs/methods.md#3-duct-acoustics)
 
 A plane pressure pulse travels into a duct with three times the inlet area. A staggered finite-volume scheme predicts peak pressures of **−0.49998** and **+0.49998** at 400 cells. The exact values are −0.5 and +0.5. The reflected wave carries 25% of the energy and the transmitted wave carries 75% because acoustic power depends on the duct area as well as the squared pressure.
+
+## Inverse acoustics lab
+
+[Open the executed notebook](inverse-acoustics.ipynb) · [Compare the gradient loops](aerospace/inverse.py) · [Inspect the neural network](aerospace/surrogate.py)
+
+An echo can tell you how much wider a pipe becomes. The finite-volume solver generates synthetic pressures at two microphones. Only the upstream signal is used to estimate the outlet-to-inlet area ratio. The second microphone tests the predicted transmission.
+
+![Simulated pressure at two microphones. The negative reflected wave is fitted on the left and the positive transmitted pulse is predicted on the right.](docs/echo.png)
+
+### Reproduce the results
+
+Use Python 3.12 in a separate environment. The core simulations above do not require either ML framework. The commands below use macOS or Linux.
+
+```sh
+python3.12 -m venv .venv-ml
+source .venv-ml/bin/activate
+python -m pip install -e '.[lab]'
+python -m aerospace.inverse
+python -m unittest discover -s tests -v
+```
+
+Open `inverse-acoustics.ipynb` in a notebook editor with the new virtual environment selected as its Python kernel. To use JupyterLab locally, run `python -m pip install jupyterlab` in that environment and then `python -m jupyter lab inverse-acoustics.ipynb`. For a single backend, use `python -m aerospace.inverse --backend torch` or `--backend tensorflow`.
+
+### What to look for
+
+With the default synthetic ratio of 3, a noise standard deviation of 0.03 and seed 17, the estimates are as follows. RMSE measures the downstream error in units of the incident pressure peak.
+
+| Method | Estimated ratio | Downstream RMSE |
+| --- | ---: | ---: |
+| Equal-area starting guess | 1.0000 | 0.2355 |
+| Analytical least squares | 3.0823 | 0.0321 |
+| PyTorch, 100 updates | 3.0823 | 0.0321 |
+| TensorFlow, 100 updates | 3.0823 | 0.0321 |
+
+Both frameworks differentiate the analytical reflection model. The tests check their gradients against finite differences and compare the full training histories. The fit assumes a known pulse, wave speed and sensor locations. It does not establish performance on real data.
+
+![One parameter converges to the least-squares result. A separate six-unit network underestimates wide ducts beyond its training interval.](docs/neural.png)
+
+The second experiment gives a 19-parameter neural network **noiseless** reflection coefficients. Training covers area ratios from 0.5 to 4. The network estimates 2.98 for an unseen ratio of 3, then only 5.46 for a ratio of 10. This illustrates extrapolation error in this particular model. The known physical inverse remains the best choice for this idealized problem.
+
+Try `python -m aerospace.inverse --ratio 0.5 --noise 0.01 --seed 42` to change the expansion into a contraction. At extreme ratios the inverse becomes sensitive to noise and gradient descent can require more steps. Check the algebraic reference before trusting the fit.
 
 ## What happens on a finer grid?
 
