@@ -1,0 +1,24 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "aerospace-experiments"
+version = "0.1.0"
+description = "Three numerical experiments in orbital mechanics, relativity and duct acoustics"
+requires-python = ">=3.11"
+readme = "README.md"
+dependencies = ["numpy>=1.26,<3"]
+
+[project.optional-dependencies]
+plots = ["matplotlib>=3.8,<4"]
+dev = ["ruff>=0.11,<1"]
+
+[tool.setuptools]
+packages = ["aerospace"]
+
+[tool.ruff]
+line-length = 96
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "B", "UP"]
